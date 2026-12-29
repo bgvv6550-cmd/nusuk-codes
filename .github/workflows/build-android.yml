@@ -3,6 +3,9 @@ name: Build Android APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -29,12 +32,55 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Apply custom app icon
+        run: |
+          python3 -c "import PIL" 2>/dev/null || pip3 install --quiet --break-system-packages pillow || pip3 install --quiet pillow
+          python3 - << 'EOF'
+          import os
+          from PIL import Image
+          src = "www/assets/icon-1024.png"
+          img = Image.open(src).convert("RGBA")
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          res = "android/app/src/main/res"
+          for folder, sz in sizes.items():
+              d = os.path.join(res, folder)
+              os.makedirs(d, exist_ok=True)
+              resized = img.resize((sz, sz), Image.Resampling.LANCZOS)
+              resized.save(os.path.join(d, "ic_launcher.png"))
+              resized.save(os.path.join(d, "ic_launcher_round.png"))
+              # Foreground icon for adaptive icons
+              fg_sz = int(sz * 2.25)
+              fg = img.resize((fg_sz, fg_sz), Image.Resampling.LANCZOS)
+              fg.save(os.path.join(d, "ic_launcher_foreground.png"))
+          print("Applied custom icons cleanly!")
+          EOF
+
       - name: Build Debug APK
         working-directory: android
         run: ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk nusuk-codes.apk
+
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: nusuk-codes-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: nusuk-codes.apk
+
+      - name: Publish direct APK download (GitHub Release)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v1.0.0 --yes 2>/dev/null || true
+          git tag -f v1.0.0
+          git push -f origin v1.0.0
+          gh release create v1.0.0 nusuk-codes.apk \
+            --title "أكواد نسك — نسخة أندرويد (APK)" \
+            --notes "اضغط على ملف nusuk-codes.apk بالأسفل لتنزيل وتثبيت تطبيق أكواد نسك مباشرة على موبايل أندرويد."
