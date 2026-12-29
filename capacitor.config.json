@@ -1,0 +1,20 @@
+{
+  "appId": "com.nusukcodes.app",
+  "appName": "أكواد نسك",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#3E44A8",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#3E44A8"
+    }
+  }
+}

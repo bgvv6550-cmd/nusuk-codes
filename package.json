@@ -1,0 +1,22 @@
+{
+  "name": "nusuk-codes",
+  "version": "1.0.0",
+  "description": "تطبيق أكواد نسك — ويب/PWA وتطبيق Android و iOS عبر Capacitor",
+  "private": true,
+  "scripts": {
+    "serve": "npx --yes serve www -l 3000",
+    "cap:add:android": "npx cap add android",
+    "cap:add:ios": "npx cap add ios",
+    "cap:sync": "npx cap sync",
+    "cap:open:android": "npx cap open android",
+    "cap:open:ios": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/ios": "^6.1.2"
+  }
+}
