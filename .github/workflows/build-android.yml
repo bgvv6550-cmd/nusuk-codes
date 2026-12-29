@@ -61,9 +61,41 @@ jobs:
           print("Applied custom icons cleanly!")
           EOF
 
+      - name: Configure Maven Central mirror (avoid 429)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'GRADLE' > ~/.gradle/init.d/mirrors.gradle
+          allprojects {
+            repositories {
+              all { ArtifactRepository repo ->
+                if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org/maven2")) {
+                  repo.url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                }
+              }
+            }
+          }
+          settingsEvaluated { settings ->
+            settings.pluginManagement.repositories {
+              all { ArtifactRepository repo ->
+                if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org/maven2")) {
+                  repo.url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                }
+              }
+            }
+            settings.dependencyResolutionManagement.repositories {
+              all { ArtifactRepository repo ->
+                if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org/maven2")) {
+                  repo.url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                }
+              }
+            }
+          }
+          GRADLE
+
       - name: Build Debug APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: |
+          ./gradlew assembleDebug --no-daemon --max-workers=2 || (sleep 20 && ./gradlew assembleDebug --no-daemon --max-workers=2)
 
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk nusuk-codes.apk

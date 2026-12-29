@@ -21,9 +21,15 @@ function getOrCreateSheets() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let cs = ss.getSheetByName(CODES_SHEET);
   if (!cs) {
-    cs = ss.insertSheet(CODES_SHEET);
-    cs.appendRow(['code', 'at', 'opens']);
-    cs.appendRow([FOUNDER_CODE, Date.now(), 0]);
+    const first = ss.getSheets()[0];
+    if (first && first.getLastRow() >= 1 && String(first.getRange(1, 1).getValue() || '').trim().toLowerCase() === 'code') {
+      cs = first;
+      cs.setName(CODES_SHEET);
+    } else {
+      cs = ss.insertSheet(CODES_SHEET);
+      cs.appendRow(['code', 'at', 'opens']);
+      cs.appendRow([FOUNDER_CODE, Date.now(), 0]);
+    }
   }
   let ms = ss.getSheetByName(META_SHEET);
   if (!ms) {
